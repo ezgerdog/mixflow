@@ -53,7 +53,8 @@
   #oStart .big{height:50px;font-size:17px;border-radius:14px;width:92%;margin:16px auto 0;box-shadow:0 4px 0 #A11E2E}
   #oStart .big.duel{box-shadow:0 4px 0 #23469C}#oStart .big.gold{box-shadow:0 4px 0 #B9780A}#oStart .big.ghost{box-shadow:none;height:40px}
   #oStart .name{margin-bottom:6px}
-  #oStart .gift{margin-top:40px}
+  #oStart .livesbox{margin-top:40px}
+  #oStart .gift{margin-top:10px}
   .credit{margin-top:16px;font-size:12px;color:var(--muted);font-weight:700}
   .credit a{color:var(--text);text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.3)}
   .name{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:14px;padding:6px 6px 6px 14px;margin:4px 0 2px;border:1px solid rgba(255,255,255,.08)}
@@ -86,6 +87,9 @@
   .gift .btn:disabled{background:var(--panel);color:var(--muted);cursor:default}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
   .popAnim{animation:pop .5s}
+  .livesbox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,77,94,.1);border:1px solid rgba(255,77,94,.28);font-weight:800;font-size:13px;color:#FFC2C9}
+  .livesbox .hs{font-size:15px;letter-spacing:1px;white-space:nowrap}.livesbox .hs .off{filter:grayscale(1);opacity:.35}
+  .big:disabled{filter:grayscale(.6);opacity:.65;cursor:default}
   .big.spare{color:#121426;background:linear-gradient(180deg,#FFE58A,#F5C431);box-shadow:0 5px 0 #A9820B}
   .how{text-align:left;font-weight:700;font-size:14px;line-height:1.5;color:#D9DBF0;margin:4px 0 8px;padding:0;list-style:none}
   .how li{margin:8px 0;display:flex;gap:10px} .how li b{color:var(--accent);min-width:18px}
@@ -114,6 +118,7 @@
   <button class="big ghost" id="bNew" style="display:none"></button>
   <button class="big duel" id="bDuel"></button>
   <button class="big gold" id="bBoard"></button>
+  <div class="livesbox" id="livesBox"></div>
   <div class="gift"><span id="giftTxt"></span><button class="btn" id="bGift"></button></div>
   <div class="week" id="weekInfo"></div>
   <div class="row"><button class="btn" id="bLang">TR</button><button class="btn" id="bHelp" data-i="howBtn"></button></div>
@@ -155,7 +160,6 @@
   <div class="title" style="font-size:32px" data-i="timeUp"></div>
   <div class="stars" style="font-size:54px;margin:4px 0">💔</div>
   <div class="sub" id="contSub"></div>
-  <button class="big spare" id="bSpare"></button>
   <button class="big" id="bChance"></button>
   <button class="big ghost" id="bEnd"></button>
 </div></div>
@@ -343,7 +347,7 @@ function genLevel(n,salt=0){
 
 /* ---------- i18n ---------- */
 const T={
-  en:{giftReady:'🎁 Daily gift: +1 spare heart',giftDone:n=>`💛 Spare hearts: ${n}/3 · come back tomorrow`,giftFull:'💛 Spare hearts full (3/3)',claim:'Claim',
+  en:{giftReady:'🎁 Daily gift: +1 life',giftDone:'🎁 Daily gift claimed · come back tomorrow',giftFull:'🎁 Daily gift: lives are full',claim:'Claim',livesFull:'Lives full',nextLife:t=>`Next life in ${t}`,noLives:t=>`⏳ Next life in ${t}`,giftGot:'+1 ❤️',
     useSpare:n=>`💛 Use a spare heart (${n} left)`,chance:s=>`🎯 Second chance: beat a hard board in ${s}s`,endRun:'End run',contSub:(sc,lv)=>`Score ${sc} · Level ${lv}`,
     chanceTip:'🎯 Second chance! Clear this hard board to get 1 ❤️ back.',backIn:'Back in! +1 ❤️',streakLife:'🔥 3 par in a row: +1 ❤️',streakSpare:'🔥 3 par in a row: +1 💛',spareUsed:'💛 Spare heart used!',duel:'⚔️ Duel: random opponent',searching:'Finding an opponent…',searchSub:s=>`Bot match in ${s}s if nobody shows up`,playBot:'🤖 Play the robot now',cancel:'Cancel',
     found:'Opponent found!',you2:'You',bot:lv=>`🤖 Robot (${lv})`,botLv:['easy','medium','hard'],win:'You win! 🏆',lose:'You lose',draw:'Draw',
@@ -353,11 +357,11 @@ const T={
     timeUp:'Out of lives!',lifeLost:'Time\'s up! −1 ❤️',lifeGain:'+1 ❤️',target:'🎯 Next:',youTop:'👑 #1 this week',beatBest:'🎯 Your best:',passed:n=>`Passed ${n}!`,again:'Play again',share:'Share',copied:'Copied!',newRec:'🏆 New personal best!',lvReached:n=>`Reached level ${n}`,
     rank:r=>`#${r} this week`,rankLoading:'Ranking…',offline:'Offline: scores on this device only.',err:"Couldn't reach the leaderboard. Showing this device.",
     empty:'No scores yet this week. Be the first!',resets:s=>`Resets in ${s}`,sameBoards:'Same boards for everyone this week',you:'you',
-    how:['Blocks flow along the belts into the boxes. Each box wants one color.','Drag a paint onto a belt. Every block passing through picks it up.','Red+Yellow = Orange, Yellow+Blue = Green, Red+Blue = Purple. All three = mud!','Each level has a timer. Solve before it runs out, then the next, harder level starts.','Leftover seconds and par (fewest-move) solves give bonus points. 🔥 Par in a row = combo.','You have 3 ❤️. Running out of time costs a life and the level restarts. Every 5 levels or 3 par solves in a row gives a life back.','Out of lives? Use a 💛 spare heart (one free every day, up to 3) or take one second-chance challenge per run.','Beat the player above you and climb the weekly leaderboard!'],
+    how:['Blocks flow along the belts into the boxes. Each box wants one color.','Drag a paint onto a belt. Every block passing through picks it up.','Red+Yellow = Orange, Yellow+Blue = Green, Red+Blue = Purple. All three = mud!','Each level has a timer. Solve before it runs out, then the next, harder level starts.','Leftover seconds and par (fewest-move) solves give bonus points. 🔥 Par in a row = combo.','You have up to 5 ❤️. Running out of time costs a life and the level restarts. Every 5 levels or 3 par solves in a row gives a life back.','Lost lives refill by themselves: 1 ❤️ every 20 minutes. Out of lives? Take the one second-chance challenge, or wait for a refill. Claim +1 ❤️ free every day from the menu.','Beat the player above you and climb the weekly leaderboard!'],
     tips:{1:'Drag a paint onto a belt. Mix to match each box before time runs out!',2:'Red + Yellow + Blue = mud. Don\'t over-paint!',3:'Belts cross! Follow each block to its box.',5:'Wide sprays paint two belts at once.',7:'🔒 Locked paints can\'t move. Plan around them.',8:'You won\'t need every piece.',9:'Dark tiles are blocked.',11:'Some blocks start out colored.'},
     hintRemove:'That paint makes the wrong color. Tap it to remove.',hintStuck:'No way forward. Tap your paints to take them back.',perfect:'PAR',
     shareText:(sc,n)=>`I scored ${sc} in Mix Flow 🎨 (level ${n}) this week. Can you beat me? https://ezgerdog.github.io/mixflow/`},
-  tr:{giftReady:'🎁 Günlük hediye: +1 yedek kalp',giftDone:n=>`💛 Yedek kalp: ${n}/3 · yarın yine gel`,giftFull:'💛 Yedek kalpler dolu (3/3)',claim:'Al',
+  tr:{giftReady:'🎁 Günlük hediye: +1 can',giftDone:'🎁 Bugünkü hediye alındı · yarın yine gel',giftFull:'🎁 Günlük hediye: canların dolu',claim:'Al',livesFull:'Canlar dolu',nextLife:t=>`Sonraki can: ${t}`,noLives:t=>`⏳ Sonraki can: ${t}`,giftGot:'+1 ❤️',
     useSpare:n=>`💛 Yedek kalbi kullan (${n} kaldı)`,chance:s=>`🎯 İkinci şans: zor tahtayı ${s} sn'de çöz`,endRun:'Oyunu bitir',contSub:(sc,lv)=>`Skor ${sc} · Seviye ${lv}`,
     chanceTip:'🎯 İkinci şans! Bu zor tahtayı çöz, 1 ❤️ geri al.',backIn:'Geri döndün! +1 ❤️',streakLife:'🔥 Üst üste 3 par: +1 ❤️',streakSpare:'🔥 Üst üste 3 par: +1 💛',spareUsed:'💛 Yedek kalp kullanıldı!',duel:'⚔️ Düello: rastgele rakip',searching:'Rakip aranıyor…',searchSub:s=>`Kimse gelmezse ${s} sn sonra robotla eşleşeceksin`,playBot:'🤖 Hemen robotla oyna',cancel:'Vazgeç',
     found:'Rakip bulundu!',you2:'Sen',bot:lv=>`🤖 Robot (${lv})`,botLv:['kolay','orta','zor'],win:'Kazandın! 🏆',lose:'Kaybettin',draw:'Berabere',
@@ -367,7 +371,7 @@ const T={
     timeUp:'Canların bitti!',lifeLost:'Süre bitti! −1 ❤️',lifeGain:'+1 ❤️',target:'🎯 Sıradaki:',youTop:'👑 Bu hafta #1',beatBest:'🎯 Rekorun:',passed:n=>`${n} geçildi!`,again:'Tekrar oyna',share:'Paylaş',copied:'Kopyalandı!',newRec:'🏆 Yeni kişisel rekor!',lvReached:n=>`${n}. seviyeye ulaştın`,
     rank:r=>`Bu hafta #${r}`,rankLoading:'Sıralama…',offline:'Çevrimdışı: skorlar sadece bu cihazda.',err:'Sıralamaya ulaşılamadı. Bu cihaz gösteriliyor.',
     empty:'Bu hafta henüz skor yok. İlk sen ol!',resets:s=>`Sıfırlanmasına ${s}`,sameBoards:'Bu hafta herkes aynı tahtaları oynuyor',you:'sen',
-    how:['Bloklar bantlar boyunca akıp kutulara gider. Her kutu tek bir renk ister.','Boyayı banda sürükle. Oradan geçen her blok o boyayı alır.','Kırmızı+Sarı = Turuncu, Sarı+Mavi = Yeşil, Kırmızı+Mavi = Mor. Üçü birden = çamur!','Her seviyenin süresi var. Süre bitmeden çöz, daha zor bir sonraki seviye başlar.','Artan saniyeler ve en az hamleyle (par) çözmek bonus puan verir. 🔥 Üst üste par = combo.','3 ❤️ canın var. Süre biterse bir can gider ve seviye baştan başlar. Her 5 seviyede ya da üst üste 3 par çözümde bir can geri gelir.','Canın bitti mi? 💛 Yedek kalp kullan (her gün bir tane bedava, en fazla 3) ya da oyun başına bir kez ikinci şans görevini dene.','Üstündeki oyuncuyu geç, haftalık sıralamada yüksel!'],
+    how:['Bloklar bantlar boyunca akıp kutulara gider. Her kutu tek bir renk ister.','Boyayı banda sürükle. Oradan geçen her blok o boyayı alır.','Kırmızı+Sarı = Turuncu, Sarı+Mavi = Yeşil, Kırmızı+Mavi = Mor. Üçü birden = çamur!','Her seviyenin süresi var. Süre bitmeden çöz, daha zor bir sonraki seviye başlar.','Artan saniyeler ve en az hamleyle (par) çözmek bonus puan verir. 🔥 Üst üste par = combo.','En fazla 5 ❤️ canın var. Süre biterse bir can gider ve seviye baştan başlar. Her 5 seviyede ya da üst üste 3 par çözümde bir can geri gelir.','Biten canlar kendiliğinden dolar: her 20 dakikada 1 ❤️. Canın bitti mi? Oyun başına bir kez ikinci şans görevini dene ya da dolmasını bekle. Menüden her gün +1 ❤️ bedava al.','Üstündeki oyuncuyu geç, haftalık sıralamada yüksel!'],
     tips:{1:'Boyayı banda sürükle. Süre bitmeden kutuların rengini tuttur!',2:'Kırmızı + Sarı + Mavi = çamur. Fazla boyama!',3:'Bantlar kesişiyor! Her bloğu kutusuna kadar takip et.',5:'Geniş spreyler iki bandı birden boyar.',7:'🔒 Kilitli boyalar yerinden oynamaz. Ona göre planla.',8:'Her parçaya ihtiyacın olmayacak.',9:'Koyu kareler kapalı.',11:'Bazı bloklar renkli başlar.'},
     hintRemove:'Bu boya yanlış renk yapıyor. Dokunup kaldır.',hintStuck:'Çıkış yok. Koyduğun boyalara dokunup geri al.',perfect:'PAR',
     shareText:(sc,n)=>`Bu hafta Mix Flow'da ${sc} puan yaptım 🎨 (${n}. seviye). Beni geçebilir misin? https://ezgerdog.github.io/mixflow/`}
@@ -399,16 +403,45 @@ function resetsIn(){
 }
 
 /* ---------- Daily spare heart ---------- */
-const SPARE_MAX=3;
+const SPARE_MAX=3,REGEN_MS=20*60*1000;
 function todayKey(){return new Date(Date.now()+3*3600e3).toISOString().slice(0,10);}
+/* ---------- Lives: persistent, refill 1 every 20 min ---------- */
+const MAX_LIVES=5;
+if(typeof save.lives!=='number'){save.lives=MAX_LIVES;save.lifeTs=Date.now();}
+function regenLives(){
+  if(save.lives>=MAX_LIVES){save.lives=MAX_LIVES;return;}
+  const now=Date.now(),gain=Math.floor((now-save.lifeTs)/REGEN_MS);
+  if(gain>0){save.lives=Math.min(MAX_LIVES,save.lives+gain);save.lifeTs+=gain*REGEN_MS;persist();}
+}
+function setLives(v){
+  v=Math.max(0,Math.min(MAX_LIVES,v));
+  if(save.lives>=MAX_LIVES&&v<MAX_LIVES)save.lifeTs=Date.now();
+  save.lives=v;persist();
+}
+function msToNext(){return save.lives>=MAX_LIVES?0:Math.max(0,save.lifeTs+REGEN_MS-Date.now());}
+function fmtMs(ms){const t=Math.ceil(ms/1000),m=Math.floor(t/60),s=t%60;return `${m}:${String(s).padStart(2,'0')}`;}
+function heartsHtml(n){return Array.from({length:MAX_LIVES},(_,i)=>`<span class="${i<n?'':'off'}">❤️</span>`).join('');}
+function livesUI(){
+  regenLives();
+  const ms=msToNext();
+  $('livesBox').innerHTML=`<span class="hs">${heartsHtml(save.lives)}</span><span>${esc(save.lives>=MAX_LIVES?t_('livesFull'):T[lang].nextLife(fmtMs(ms)))}</span>`;
+  const resumable=mode==='run'&&run.active&&!run.over;
+  const out=save.lives<=0&&!resumable;
+  $('bPlay').disabled=out;$('bAgain').disabled=save.lives<=0;
+  $('bPlay').textContent=resumable?t_('resume'):out?T[lang].noLives(fmtMs(ms)):t_('play');
+  $('bAgain').textContent=save.lives<=0?T[lang].noLives(fmtMs(ms)):t_('again');
+}
+setInterval(()=>{if(document.querySelector('#oStart.show,#oOver.show'))livesUI();},1000);
 function giftUI(){
-  const ready=save.gift!==todayKey()&&save.spare<SPARE_MAX;
-  $('giftTxt').textContent=ready?t_('giftReady'):save.spare>=SPARE_MAX?t_('giftFull'):T[lang].giftDone(save.spare);
-  $('bGift').textContent=ready?t_('claim'):'💛 '+save.spare;$('bGift').disabled=!ready;
+  const claimed=save.gift===todayKey(),full=save.lives>=MAX_LIVES;
+  const ready=!claimed&&!full;
+  $('giftTxt').textContent=claimed?t_('giftDone'):full?t_('giftFull'):t_('giftReady');
+  $('bGift').textContent=ready?t_('claim'):claimed?'✓':'❤️';$('bGift').disabled=!ready;
 }
 function claimGift(){
-  if(save.gift===todayKey()||save.spare>=SPARE_MAX)return;
-  save.spare++;save.gift=todayKey();persist();
+  regenLives();
+  if(save.gift===todayKey()||save.lives>=MAX_LIVES)return;
+  setLives(save.lives+1);save.gift=todayKey();persist();livesUI();
   sfx.full();vib(15);giftUI();
   const b=$('bGift');b.classList.remove('popAnim');void b.offsetWidth;b.classList.add('popAnim');
 }
@@ -466,8 +499,8 @@ const MARGIN=1.1,SPEED=1.75,SPAWN=0.72,need=3;
 let L=null,gates=[],inv=[],moves=0,blocks=[],outs=[],parts=[],texts=[],selected=null,drag=null,hint=null,won=false,winT=0,spawnT=0,time=0,srcPulse=[];
 let allRight=false,boost=1,beltOff=0,speedMul=1,shakeT=0;
 let levelLeft=0,levelLimit=0,lastSec=0;
-const MAX_LIVES=3;
-const run={active:false,over:true,score:0,level:1,combo:0,seed:0,lives:MAX_LIVES,rivals:[],rival:null,cleared:0};
+const run={active:false,over:true,score:0,level:1,combo:0,seed:0,rivals:[],rival:null,cleared:0};
+Object.defineProperty(run,'lives',{get(){return save.lives},set(v){setLives(v)}});
 const cache={};
 let mode='run';
 const DUEL_LEVELS=[2,4,6,9,12],DUEL_N=DUEL_LEVELS.length,DUEL_TIME=180;
@@ -480,7 +513,8 @@ function getLevel(n){const k=run.seed+':'+n;if(!cache[k])cache[k]=genLevel(n,run
 function startRun(){
   mode='run';
   const wk=weekInfo().key;
-  Object.assign(run,{active:true,over:false,score:0,level:1,combo:0,seed:hashStr(wk),lives:MAX_LIVES,rivals:[],rival:null,cleared:0,chanceUsed:false,challenge:false});
+  regenLives();
+  Object.assign(run,{active:true,over:false,score:0,level:1,combo:0,seed:hashStr(wk),rivals:[],rival:null,cleared:0,chanceUsed:false,challenge:false});
   loadBoard(1);
   fetchBoard().then(({rows,mode})=>{run.rivals=mode==='online'?rows.filter(r=>r.player!==save.pid):[];pickRival();updateHud();});
 }
@@ -732,10 +766,9 @@ function loseLife(){
   setTimeout(()=>{if(run.active&&!run.over)loadBoard(run.level);},1300);
 }
 function outOfLives(){
-  const hasSpare=save.spare>0,hasChance=!run.chanceUsed;
-  if(!hasSpare&&!hasChance){gameOver();return;}
+  const hasChance=!run.chanceUsed;
+  if(!hasChance){gameOver();return;}
   $('contSub').textContent=T[lang].contSub(run.score,run.level);
-  $('bSpare').style.display=hasSpare?'block':'none';$('bSpare').textContent=T[lang].useSpare(save.spare);
   $('bChance').style.display=hasChance?'block':'none';$('bChance').textContent=T[lang].chance(chanceTime());
   $('bEnd').textContent=t_('endRun');
   setTimeout(()=>$('oCont').classList.add('show'),700);
@@ -776,7 +809,6 @@ function levelClear(){
   if(n%5===0&&run.lives<MAX_LIVES){run.lives++;extraY.push([t_('lifeGain'),'#FF6B7A']);}
   else if(par&&run.combo>0&&run.combo%3===0){
     if(run.lives<MAX_LIVES){run.lives++;extraY.push([t_('streakLife'),'#FF6B7A']);}
-    else if(save.spare<SPARE_MAX){save.spare++;persist();extraY.push([t_('streakSpare'),'#FFE58A']);}
   }
   const cx=W/2,cy=H*.42,big=Math.max(34,Math.min(60,cell*.75));
   popText(cx,cy,'+'+gained,'#FFC93C',big);
@@ -848,7 +880,7 @@ function updateHud(){
 }
 function setLegend(){
   const d=c=>`<i class="dot" style="background:${COL[c]}"></i>`;
-  $('legend').innerHTML=`<span>${d(1)}+${d(2)}=${d(3)}</span><span>${d(2)}+${d(4)}=${d(6)}</span><span>${d(1)}+${d(4)}=${d(5)}</span><span>${d(1)}+${d(2)}+${d(4)}=${d(7)} ${esc(t_('mud'))}</span>`;
+  $('legend').innerHTML=`<span>${d(1)}+${d(2)}=${d(3)}</span><span>${d(2)}+${d(4)}=${d(6)}</span><span>${d(1)}+${d(4)}=${d(5)}</span><span>${d(1)}+${d(2)}+${d(4)}=${d(7)}</span>`;
 }
 function applyLang(){
   document.documentElement.lang=lang;
@@ -861,7 +893,7 @@ function applyLang(){
   $('bAgain').textContent=t_('again');$('bShare').textContent=t_('share');
   $('weekInfo').textContent=t_('resets')(resetsIn())+' · '+t_('sameBoards')+((save.dw||save.dl)?' · '+T[lang].duels(save.dw,save.dl):'');
   $('howList').innerHTML=t_('how').map((s,i)=>`<li><b>${i+1}</b><span>${esc(s)}</span></li>`).join('');
-  setLegend();giftUI();updateHud();layout();
+  setLegend();livesUI();giftUI();updateHud();layout();
 }
 function logo(){
   const word='MIX FLOW',cs=[COL[1],COL[3],COL[2],' ',COL[6],COL[4],COL[5],COL[1]];
@@ -895,7 +927,7 @@ cv.addEventListener('pointerdown',e=>{
   if(selected!=null){const c2=pickCell(e.clientX,e.clientY,PIECES[selected].wide);if(c2&&!place(selected,c2.c,c2.l))sfx.bad();}
 });
 const showStart=()=>{applyLang();$('nick').value=save.name;$('oStart').classList.add('show');};
-const begin=()=>{ac();sfx.click();saveName();['oStart','oOver','oDuel'].forEach(id=>$(id).classList.remove('show'));duel.state='idle';startRun();};
+const begin=()=>{regenLives();if(save.lives<=0){sfx.bad();livesUI();return;}ac();sfx.click();saveName();['oStart','oOver','oDuel'].forEach(id=>$(id).classList.remove('show'));duel.state='idle';startRun();};
 function saveName(){const v=$('nick').value.replace(/[<>]/g,'').trim().slice(0,16);if(v.length>=2){save.name=v;persist();}$('nick').value=save.name;}
 $('nick').addEventListener('change',saveName);
 $('nick').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -1075,7 +1107,6 @@ function duelHud(){
 }
 $('bDuel').onclick=findMatch;
 $('bGift').onclick=claimGift;
-$('bSpare').onclick=useSpare;
 $('bChance').onclick=startChance;
 $('bEnd').onclick=()=>{$('oCont').classList.remove('show');gameOver();};
 $('bBot').onclick=()=>{sfx.click();startBotDuel();};

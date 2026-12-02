@@ -10,14 +10,11 @@ White blocks flow along conveyor belts into colored boxes. You drag paint gates 
 - 🔴 + 🟡 = 🟠  ·  🟡 + 🔵 = 🟢  ·  🔴 + 🔵 = 🟣
 - 🔴 + 🟡 + 🔵 = 🟤 mud (paint can't be washed off)
 
-Every level has a countdown. Solve the board in time and the next, harder level starts right away. You have **3 ❤️ lives**: running out of time costs a life and restarts the level, and every 5 levels cleared gives a life back. Three par solves in a row also give a life back (or a spare heart, if your lives are full).
+Every level has a countdown. Solve the board in time and the next, harder level starts right away. You have up to **5 ❤️ lives**, and they carry over between runs. Running out of time on a level costs a life and restarts that level. Every 5 levels cleared, or 3 par solves in a row, gives a life back.
 
-**Free ways to keep going (no purchases):**
-- **🎁 Daily gift:** claim one 💛 spare heart per day from the start screen (you can bank up to 3).
-- **💛 Spare hearts:** when you're out of lives, spend one to continue the current level with 1 ❤️.
-- **🎯 Second chance:** once per run, beat a harder board (current level + 3) on a tight timer to get 1 ❤️ back.
+**Lives refill over time:** one ❤️ every 20 minutes, up to 5. With no lives left you can't start a new run until one refills. You can also claim **🎁 +1 ❤️ free once a day** from the start screen, and once per run you can take a **🎯 second-chance** board (current level + 3, tight timer) to win a life back.
 
-When you're out of lives and have no continues left, the run is over. Leftover seconds and par (fewest-move) solves give bonus points, and par solves in a row build a 🔥 combo. Mud blocks cost 1 second; hints cost 5.
+When you're out of lives and have no second chance left, the run is over. Leftover seconds and par (fewest-move) solves give bonus points, and par solves in a row build a 🔥 combo. Mud blocks cost 1 second; hints cost 5.
 
 Levels ramp up endlessly, from 2 belts and 3 moves to 6 belts and 8+ moves, and add crossing belts, wide two-belt sprays, locked paints, blocked tiles and decoy pieces. Time per move shrinks and belts get faster as you go.
 
