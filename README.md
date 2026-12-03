@@ -19,9 +19,9 @@ When you're out of lives, the run is over and your score goes to the weekly lead
 Levels ramp up endlessly, from 2 belts and 3 moves to 6 belts and 8+ moves, and add crossing belts, wide two-belt sprays, locked paints, blocked tiles and decoy pieces. Time per move shrinks and belts get faster as you go.
 
 ## ⚔️ Duel (1v1)
-- **Random matchmaking:** players waiting in the lobby are paired live through Supabase Realtime presence. Every client sorts the waiting list by id and pairs neighbours, so both sides pick each other without a matchmaking server. The pair then meets in a private room channel: the host picks the seed, both play **the same 5 boards**, and progress is broadcast live.
+- **Random matchmaking:** players waiting in the lobby are paired live through Supabase Realtime presence. The player with the lower id sends a direct invite to the next waiting player, so pairs form without a matchmaking server and late joiners are matched as soon as someone is free. The pair then meets in a private room channel: the host picks the seed, both play **the same 5 boards**, and progress is broadcast live.
 - **First to clear all 5 wins** (3:00 limit; otherwise whoever cleared more). If your opponent leaves, you win.
-- **🤖 Robot opponent:** if nobody shows up within 10 s (or you tap *Play the robot*), you race a clearly labelled bot. Its speed adapts to your best level (easy / medium / hard): time per board = par × seconds-per-move ± 20%.
+- **Pick your opponent:** tap Duel and choose **🌐 Live** (a random real player; it keeps searching for up to 60 s and never swaps in a bot on its own) or **🤖 Robot** (a clearly labelled bot). The robot's speed adapts to your best level (easy / medium / hard): time per board = par × seconds-per-move ± 20%.
 - Wins and losses are tracked on your device.
 
 ## 🏆 Weekly leaderboard

@@ -53,8 +53,22 @@
   #oStart .big{height:50px;font-size:17px;border-radius:14px;width:92%;margin:16px auto 0;box-shadow:0 4px 0 #A11E2E}
   #oStart .big.duel{box-shadow:0 4px 0 #23469C}#oStart .big.gold{box-shadow:0 4px 0 #B9780A}#oStart .big.ghost{box-shadow:none;height:40px}
   #oStart .name{margin-bottom:6px}
-  #oStart .livesbox{margin-top:40px}
-  #oStart .gift{margin-top:10px}
+  #oStart .livesbox{margin-top:clamp(12px,4vh,40px)}
+  #oStart .gift{margin-top:clamp(6px,1.2vh,10px)}
+  /* start card always fits the screen: spacing and sizes scale with viewport height */
+  #oStart .card{padding:clamp(14px,2.8vh,26px) clamp(16px,3vw,24px);max-height:none;overflow:visible}
+  #oStart .title{font-size:clamp(30px,6vh,48px);margin:0 0 clamp(2px,.6vh,4px)}
+  #oStart .sub{margin-bottom:clamp(8px,1.8vh,16px);font-size:clamp(13px,1.9vh,16px)}
+  #oStart .name{padding-top:clamp(2px,.5vh,6px);padding-bottom:clamp(2px,.5vh,6px)}
+  #oStart .name input{padding:clamp(5px,1vh,8px) 4px}
+  #oStart .big{height:clamp(40px,6.2vh,50px);margin-top:clamp(8px,1.8vh,16px)}
+  #oStart .big.ghost{height:clamp(36px,5vh,40px)}
+  #oStart .livesbox,#oStart .gift{padding-top:clamp(6px,1.1vh,10px);padding-bottom:clamp(6px,1.1vh,10px)}
+  #oStart .gift .btn{height:clamp(28px,4vh,34px)}
+  #oStart .week{margin-top:clamp(6px,1.2vh,10px)}
+  #oStart .row{margin-top:clamp(6px,1.2vh,10px)}
+  #oStart .row .btn{height:clamp(30px,4.4vh,38px)}
+  #oStart .credit{margin-top:clamp(6px,1.4vh,16px)}
   .credit{margin-top:16px;font-size:12px;color:var(--muted);font-weight:700}
   .credit a{color:var(--text);text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.3)}
   .name{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:14px;padding:6px 6px 6px 14px;margin:4px 0 2px;border:1px solid rgba(255,255,255,.08)}
@@ -139,6 +153,15 @@
   <div class="lifeinfo" id="ovLife"></div>
   <button class="big" id="bAgain"></button>
   <div class="row"><button class="btn" id="bBoard2"></button><button class="btn" id="bShare"></button><button class="btn" id="bMenu2" data-i="menu"></button></div>
+</div></div>
+
+<!-- Duel mode picker -->
+<div class="overlay" id="oPick"><div class="card">
+  <div class="title" style="font-size:30px" id="pkTitle"></div>
+  <div class="sub" id="pkSub"></div>
+  <button class="big duel" id="bPickLive"></button>
+  <button class="big gold" id="bPickBot"></button>
+  <button class="big ghost" id="bPickCancel"></button>
 </div></div>
 
 <!-- Matchmaking -->
@@ -354,7 +377,7 @@ function genLevel(n,salt=0){
 const T={
   en:{giftReady:'🎁 Daily gift: +1 life',giftDone:'🎁 Daily gift claimed · come back tomorrow',giftFull:'🎁 Daily gift: lives are full',claim:'Claim',livesFull:'Lives full',backToMenu:'Back to menu',lifeWait:t=>`⏳ A new life refills in ${t}`,shareCopied:'Score message copied. Paste it anywhere to share!',shareTitle:'Mix Flow',nextLife:t=>`Next life in ${t}`,noLives:t=>`⏳ Next life in ${t}`,giftGot:'+1 ❤️',
     useSpare:n=>`💛 Use a spare heart (${n} left)`,chance:s=>`🎯 Second chance: beat a hard board in ${s}s`,endRun:'End run',contSub:(sc,lv)=>`Score ${sc} · Level ${lv}`,
-    chanceTip:'🎯 Second chance! Clear this hard board to get 1 ❤️ back.',backIn:'Back in! +1 ❤️',streakLife:'🔥 3 par in a row: +1 ❤️',streakSpare:'🔥 3 par in a row: +1 💛',spareUsed:'💛 Spare heart used!',duel:'⚔️ Duel: random opponent',searching:'Finding an opponent…',searchSub:s=>`Bot match in ${s}s if nobody shows up`,playBot:'🤖 Play the robot now',cancel:'Cancel',
+    chanceTip:'🎯 Second chance! Clear this hard board to get 1 ❤️ back.',backIn:'Back in! +1 ❤️',streakLife:'🔥 3 par in a row: +1 ❤️',streakSpare:'🔥 3 par in a row: +1 💛',spareUsed:'💛 Spare heart used!',duel:'⚔️ Duel',pickTitle:'⚔️ Duel',pickSub:'Same 5 boards for both. First to clear them all wins!',pickLive:'🌐 Live: random player',pickBot:'🤖 Play the robot',searching:'Finding a live opponent…',searchSub:s=>`Searching for ${s}s · waits up to 60s`,noOne:'Nobody is online right now. Try again later or play the robot.',playBot:'🤖 Play the robot instead',cancel:'Cancel',
     found:'Opponent found!',you2:'You',bot:lv=>`🤖 Robot (${lv})`,botLv:['easy','medium','hard'],win:'You win! 🏆',lose:'You lose',draw:'Draw',
     duelSub:(a,b,N)=>`${a}/${N} vs ${b}/${N} boards`,forfeitWin:'Opponent left. You win! 🏆',rematch:'Rematch',findNew:'New opponent',go:'GO!',
     duelHow:N=>`Same ${N} boards for both of you. First to clear them all wins!`,oppClear:(n,b,N)=>`${n} ${b}/${N}`,duels:(w,l)=>`Duels: ${w}W · ${l}L`,level:'Level',moves:'Moves',score:'Score',tagline:'Paint the flow. Mix to match. Beat the clock.',nick:'Nickname',play:'Play',resume:'Resume',newGame:'New game',
@@ -368,7 +391,7 @@ const T={
     shareText:(sc,n)=>`I scored ${sc} in Mix Flow 🎨 (level ${n}) this week. Can you beat me? https://ezgerdog.github.io/mixflow/`},
   tr:{giftReady:'🎁 Günlük hediye: +1 can',giftDone:'🎁 Bugünkü hediye alındı · yarın yine gel',giftFull:'🎁 Günlük hediye: canların dolu',claim:'Al',livesFull:'Canlar dolu',backToMenu:'Menüye dön',lifeWait:t=>`⏳ Yeni can ${t} sonra dolacak`,shareCopied:'Skor mesajın kopyalandı. İstediğin yere yapıştırıp paylaş!',shareTitle:'Mix Flow',nextLife:t=>`Sonraki can: ${t}`,noLives:t=>`⏳ Sonraki can: ${t}`,giftGot:'+1 ❤️',
     useSpare:n=>`💛 Yedek kalbi kullan (${n} kaldı)`,chance:s=>`🎯 İkinci şans: zor tahtayı ${s} sn'de çöz`,endRun:'Oyunu bitir',contSub:(sc,lv)=>`Skor ${sc} · Seviye ${lv}`,
-    chanceTip:'🎯 İkinci şans! Bu zor tahtayı çöz, 1 ❤️ geri al.',backIn:'Geri döndün! +1 ❤️',streakLife:'🔥 Üst üste 3 par: +1 ❤️',streakSpare:'🔥 Üst üste 3 par: +1 💛',spareUsed:'💛 Yedek kalp kullanıldı!',duel:'⚔️ Düello: rastgele rakip',searching:'Rakip aranıyor…',searchSub:s=>`Kimse gelmezse ${s} sn sonra robotla eşleşeceksin`,playBot:'🤖 Hemen robotla oyna',cancel:'Vazgeç',
+    chanceTip:'🎯 İkinci şans! Bu zor tahtayı çöz, 1 ❤️ geri al.',backIn:'Geri döndün! +1 ❤️',streakLife:'🔥 Üst üste 3 par: +1 ❤️',streakSpare:'🔥 Üst üste 3 par: +1 💛',spareUsed:'💛 Yedek kalp kullanıldı!',duel:'⚔️ Düello',pickTitle:'⚔️ Düello',pickSub:'İkiniz de aynı 5 tahtayı oynarsınız. Hepsini ilk bitiren kazanır!',pickLive:'🌐 Canlı: rastgele oyuncu',pickBot:'🤖 Robotla oyna',searching:'Canlı rakip aranıyor…',searchSub:s=>`${s} sn'dir aranıyor · en fazla 60 sn beklenir`,noOne:'Şu an çevrimiçi kimse yok. Sonra tekrar dene ya da robotla oyna.',playBot:'🤖 Robotla oyna',cancel:'Vazgeç',
     found:'Rakip bulundu!',you2:'Sen',bot:lv=>`🤖 Robot (${lv})`,botLv:['kolay','orta','zor'],win:'Kazandın! 🏆',lose:'Kaybettin',draw:'Berabere',
     duelSub:(a,b,N)=>`${a}/${N} - ${b}/${N} tahta`,forfeitWin:'Rakip oyundan çıktı. Kazandın! 🏆',rematch:'Rövanş',findNew:'Yeni rakip',go:'BAŞLA!',
     duelHow:N=>`İkiniz de aynı ${N} tahtayı oynuyorsunuz. Hepsini ilk bitiren kazanır!`,oppClear:(n,b,N)=>`${n} ${b}/${N}`,duels:(w,l)=>`Düellolar: ${w}G · ${l}M`,level:'Seviye',moves:'Hamle',score:'Skor',tagline:'Akışı boya. Karıştır, eşleştir. Süreye yetiş.',nick:'Takma ad',play:'Oyna',resume:'Devam et',newGame:'Yeni oyun',
@@ -976,22 +999,28 @@ function show(id){$(id).classList.add('show');}function hide(id){$(id).classList
 function findMatch(){
   ac();sfx.click();saveName();hide('oStart');hide('oDuel');
   leaveChannels();
-  MM.state='search';MM.left=10;
+  MM.state='search';MM.left=0;
   $('mmTitle').textContent=t_('searching');$('mmSpin').style.display='block';$('mmVs').innerHTML='';
   $('bBot').style.display='block';$('bCancel').style.display='block';
   $('mmSub').textContent=T[lang].searchSub(MM.left);show('oMatch');
   clearInterval(MM.timer);
-  MM.timer=setInterval(()=>{if(MM.state!=='search')return;MM.left--;$('mmSub').textContent=T[lang].searchSub(Math.max(0,MM.left));if(MM.left<=0)startBotDuel();},1000);
+  MM.timer=setInterval(()=>{if(MM.state!=='search')return;MM.left++;$('mmSub').textContent=T[lang].searchSub(MM.left);
+    if(MM.left>=60){MM.state='idle';leaveChannels();$('mmSpin').style.display='none';$('mmTitle').textContent='😕';$('mmSub').textContent=t_('noOne');}},1000);
   const c=rt();if(!c)return;
   const lobby=c.channel('mixflow-lobby-v1',{config:{presence:{key:save.pid}}});
   MM.lobby=lobby;
   lobby.on('presence',{event:'sync'},()=>{
     if(MM.state!=='search')return;
+    // The lower id invites: pick the nearest waiting player with a higher id and send them a direct invite.
     const st=lobby.presenceState();
-    const waiting=Object.entries(st).map(([pid,metas])=>({pid,...metas[0]})).filter(p=>p.status==='waiting').sort((a,b)=>a.pid<b.pid?-1:a.pid>b.pid?1:0);
-    const i=waiting.findIndex(p=>p.pid===save.pid);if(i<0)return;
-    const j=i%2===0?i+1:i-1;if(j<0||j>=waiting.length)return;
-    joinRoom(waiting[j]);
+    const others=Object.entries(st).map(([pid,metas])=>({pid,...metas[0]})).filter(p=>p.status==='waiting'&&p.pid>save.pid).sort((a,b)=>a.pid<b.pid?-1:1);
+    if(!others.length)return;
+    const opp=others[0];
+    try{lobby.send({type:'broadcast',event:'invite',payload:{to:opp.pid,from:save.pid,name:save.name}});}catch(e){}
+    joinRoom(opp);
+  }).on('broadcast',{event:'invite'},({payload})=>{
+    if(MM.state!=='search'||!payload||payload.to!==save.pid)return;
+    joinRoom({pid:payload.from,name:payload.name});
   }).subscribe(async status=>{if(status==='SUBSCRIBED'&&MM.state==='search'){try{await lobby.track({name:save.name,status:'waiting'});}catch(e){}}});
 }
 function joinRoom(opp){
@@ -1118,7 +1147,14 @@ function duelHud(){
     <div class="race"><span class="me"><span class="who">${esc(t_('you2'))}</span> ${dots(duel.myBoards||0)}</span><span style="color:var(--muted)">vs</span><span class="op">${dots(duel.opp.boards)} <span class="who">${esc(duel.opp.name)}</span></span></div>`;
   document.querySelector('#lvl small').textContent='⚔️';
 }
-$('bDuel').onclick=findMatch;
+function openPick(){ac();sfx.click();saveName();hide('oStart');hide('oDuel');
+  $('pkTitle').textContent=t_('pickTitle');$('pkSub').textContent=t_('pickSub');
+  $('bPickLive').textContent=t_('pickLive');$('bPickBot').textContent=t_('pickBot');$('bPickCancel').textContent=t_('cancel');
+  show('oPick');}
+$('bDuel').onclick=openPick;
+$('bPickLive').onclick=()=>{hide('oPick');findMatch();};
+$('bPickBot').onclick=()=>{hide('oPick');sfx.click();startBotDuel();};
+$('bPickCancel').onclick=()=>{sfx.click();hide('oPick');showStart();};
 $('bGift').onclick=claimGift;
 $('bChance').onclick=startChance;
 $('bEnd').onclick=()=>{$('oCont').classList.remove('show');gameOver();};
