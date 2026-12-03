@@ -89,6 +89,9 @@
   .popAnim{animation:pop .5s}
   .livesbox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,77,94,.1);border:1px solid rgba(255,77,94,.28);font-weight:800;font-size:13px;color:#FFC2C9}
   .livesbox .hs{font-size:15px;letter-spacing:1px;white-space:nowrap}.livesbox .hs .off{filter:grayscale(1);opacity:.35}
+  .lifeinfo{font-size:14px;font-weight:800;color:#FFC2C9;margin:10px 0 2px}.lifeinfo:empty{display:none}
+  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:30;max-width:min(420px,90vw);text-align:center;background:#F4F1EA;color:#121426;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
   .big:disabled{filter:grayscale(.6);opacity:.65;cursor:default}
   .big.spare{color:#121426;background:linear-gradient(180deg,#FFE58A,#F5C431);box-shadow:0 5px 0 #A9820B}
   .how{text-align:left;font-weight:700;font-size:14px;line-height:1.5;color:#D9DBF0;margin:4px 0 8px;padding:0;list-style:none}
@@ -107,6 +110,7 @@
   <button class="btn" id="bSound">🔊</button>
 </div>
 <div id="tip"></div>
+<div id="toast"></div>
 <div id="bottom"><div id="legend"></div><div id="tray"></div></div>
 
 <!-- Start -->
@@ -132,6 +136,7 @@
   <div class="bigscore" id="ovScore">0</div>
   <div class="sub" id="ovSub" style="margin-bottom:4px"></div>
   <div class="rank" id="ovRank"></div>
+  <div class="lifeinfo" id="ovLife"></div>
   <button class="big" id="bAgain"></button>
   <div class="row"><button class="btn" id="bBoard2"></button><button class="btn" id="bShare"></button><button class="btn" id="bMenu2" data-i="menu"></button></div>
 </div></div>
@@ -347,7 +352,7 @@ function genLevel(n,salt=0){
 
 /* ---------- i18n ---------- */
 const T={
-  en:{giftReady:'🎁 Daily gift: +1 life',giftDone:'🎁 Daily gift claimed · come back tomorrow',giftFull:'🎁 Daily gift: lives are full',claim:'Claim',livesFull:'Lives full',nextLife:t=>`Next life in ${t}`,noLives:t=>`⏳ Next life in ${t}`,giftGot:'+1 ❤️',
+  en:{giftReady:'🎁 Daily gift: +1 life',giftDone:'🎁 Daily gift claimed · come back tomorrow',giftFull:'🎁 Daily gift: lives are full',claim:'Claim',livesFull:'Lives full',backToMenu:'Back to menu',lifeWait:t=>`⏳ A new life refills in ${t}`,shareCopied:'Score message copied. Paste it anywhere to share!',shareTitle:'Mix Flow',nextLife:t=>`Next life in ${t}`,noLives:t=>`⏳ Next life in ${t}`,giftGot:'+1 ❤️',
     useSpare:n=>`💛 Use a spare heart (${n} left)`,chance:s=>`🎯 Second chance: beat a hard board in ${s}s`,endRun:'End run',contSub:(sc,lv)=>`Score ${sc} · Level ${lv}`,
     chanceTip:'🎯 Second chance! Clear this hard board to get 1 ❤️ back.',backIn:'Back in! +1 ❤️',streakLife:'🔥 3 par in a row: +1 ❤️',streakSpare:'🔥 3 par in a row: +1 💛',spareUsed:'💛 Spare heart used!',duel:'⚔️ Duel: random opponent',searching:'Finding an opponent…',searchSub:s=>`Bot match in ${s}s if nobody shows up`,playBot:'🤖 Play the robot now',cancel:'Cancel',
     found:'Opponent found!',you2:'You',bot:lv=>`🤖 Robot (${lv})`,botLv:['easy','medium','hard'],win:'You win! 🏆',lose:'You lose',draw:'Draw',
@@ -357,11 +362,11 @@ const T={
     timeUp:'Out of lives!',lifeLost:'Time\'s up! −1 ❤️',lifeGain:'+1 ❤️',target:'🎯 Next:',youTop:'👑 #1 this week',beatBest:'🎯 Your best:',passed:n=>`Passed ${n}!`,again:'Play again',share:'Share',copied:'Copied!',newRec:'🏆 New personal best!',lvReached:n=>`Reached level ${n}`,
     rank:r=>`#${r} this week`,rankLoading:'Ranking…',offline:'Offline: scores on this device only.',err:"Couldn't reach the leaderboard. Showing this device.",
     empty:'No scores yet this week. Be the first!',resets:s=>`Resets in ${s}`,sameBoards:'Same boards for everyone this week',you:'you',
-    how:['Blocks flow along the belts into the boxes. Each box wants one color.','Drag a paint onto a belt. Every block passing through picks it up.','Red+Yellow = Orange, Yellow+Blue = Green, Red+Blue = Purple. All three = mud!','Each level has a timer. Solve before it runs out, then the next, harder level starts.','Leftover seconds and par (fewest-move) solves give bonus points. 🔥 Par in a row = combo.','You have up to 5 ❤️. Running out of time costs a life and the level restarts. Every 5 levels or 3 par solves in a row gives a life back.','Lost lives refill by themselves: 1 ❤️ every 3 minutes. Out of lives? Take the one second-chance challenge, or wait for a refill. Claim +1 ❤️ free every day from the menu.','Beat the player above you and climb the weekly leaderboard!'],
+    how:['Blocks flow along the belts into the boxes. Each box wants one color.','Drag a paint onto a belt. Every block passing through picks it up.','Red+Yellow = Orange, Yellow+Blue = Green, Red+Blue = Purple. All three = mud!','Each level has a timer. Solve before it runs out, then the next, harder level starts.','Leftover seconds and par (fewest-move) solves give bonus points. 🔥 Par in a row = combo.','You have up to 5 ❤️. Running out of time costs a life and the level restarts. Every 5 levels or 3 par solves in a row gives a life back.','Lost lives refill by themselves: 1 ❤️ every 3 minutes. Out of lives? The run ends; wait for a refill to play again. Claim +1 ❤️ free every day from the menu.','Beat the player above you and climb the weekly leaderboard!'],
     tips:{1:'Drag a paint onto a belt. Mix to match each box before time runs out!',2:'Red + Yellow + Blue = mud. Don\'t over-paint!',3:'Belts cross! Follow each block to its box.',5:'Wide sprays paint two belts at once.',7:'🔒 Locked paints can\'t move. Plan around them.',8:'You won\'t need every piece.',9:'Dark tiles are blocked.',11:'Some blocks start out colored.'},
     hintRemove:'That paint makes the wrong color. Tap it to remove.',hintStuck:'No way forward. Tap your paints to take them back.',perfect:'PAR',
     shareText:(sc,n)=>`I scored ${sc} in Mix Flow 🎨 (level ${n}) this week. Can you beat me? https://ezgerdog.github.io/mixflow/`},
-  tr:{giftReady:'🎁 Günlük hediye: +1 can',giftDone:'🎁 Bugünkü hediye alındı · yarın yine gel',giftFull:'🎁 Günlük hediye: canların dolu',claim:'Al',livesFull:'Canlar dolu',nextLife:t=>`Sonraki can: ${t}`,noLives:t=>`⏳ Sonraki can: ${t}`,giftGot:'+1 ❤️',
+  tr:{giftReady:'🎁 Günlük hediye: +1 can',giftDone:'🎁 Bugünkü hediye alındı · yarın yine gel',giftFull:'🎁 Günlük hediye: canların dolu',claim:'Al',livesFull:'Canlar dolu',backToMenu:'Menüye dön',lifeWait:t=>`⏳ Yeni can ${t} sonra dolacak`,shareCopied:'Skor mesajın kopyalandı. İstediğin yere yapıştırıp paylaş!',shareTitle:'Mix Flow',nextLife:t=>`Sonraki can: ${t}`,noLives:t=>`⏳ Sonraki can: ${t}`,giftGot:'+1 ❤️',
     useSpare:n=>`💛 Yedek kalbi kullan (${n} kaldı)`,chance:s=>`🎯 İkinci şans: zor tahtayı ${s} sn'de çöz`,endRun:'Oyunu bitir',contSub:(sc,lv)=>`Skor ${sc} · Seviye ${lv}`,
     chanceTip:'🎯 İkinci şans! Bu zor tahtayı çöz, 1 ❤️ geri al.',backIn:'Geri döndün! +1 ❤️',streakLife:'🔥 Üst üste 3 par: +1 ❤️',streakSpare:'🔥 Üst üste 3 par: +1 💛',spareUsed:'💛 Yedek kalp kullanıldı!',duel:'⚔️ Düello: rastgele rakip',searching:'Rakip aranıyor…',searchSub:s=>`Kimse gelmezse ${s} sn sonra robotla eşleşeceksin`,playBot:'🤖 Hemen robotla oyna',cancel:'Vazgeç',
     found:'Rakip bulundu!',you2:'Sen',bot:lv=>`🤖 Robot (${lv})`,botLv:['kolay','orta','zor'],win:'Kazandın! 🏆',lose:'Kaybettin',draw:'Berabere',
@@ -371,7 +376,7 @@ const T={
     timeUp:'Canların bitti!',lifeLost:'Süre bitti! −1 ❤️',lifeGain:'+1 ❤️',target:'🎯 Sıradaki:',youTop:'👑 Bu hafta #1',beatBest:'🎯 Rekorun:',passed:n=>`${n} geçildi!`,again:'Tekrar oyna',share:'Paylaş',copied:'Kopyalandı!',newRec:'🏆 Yeni kişisel rekor!',lvReached:n=>`${n}. seviyeye ulaştın`,
     rank:r=>`Bu hafta #${r}`,rankLoading:'Sıralama…',offline:'Çevrimdışı: skorlar sadece bu cihazda.',err:'Sıralamaya ulaşılamadı. Bu cihaz gösteriliyor.',
     empty:'Bu hafta henüz skor yok. İlk sen ol!',resets:s=>`Sıfırlanmasına ${s}`,sameBoards:'Bu hafta herkes aynı tahtaları oynuyor',you:'sen',
-    how:['Bloklar bantlar boyunca akıp kutulara gider. Her kutu tek bir renk ister.','Boyayı banda sürükle. Oradan geçen her blok o boyayı alır.','Kırmızı+Sarı = Turuncu, Sarı+Mavi = Yeşil, Kırmızı+Mavi = Mor. Üçü birden = çamur!','Her seviyenin süresi var. Süre bitmeden çöz, daha zor bir sonraki seviye başlar.','Artan saniyeler ve en az hamleyle (par) çözmek bonus puan verir. 🔥 Üst üste par = combo.','En fazla 5 ❤️ canın var. Süre biterse bir can gider ve seviye baştan başlar. Her 5 seviyede ya da üst üste 3 par çözümde bir can geri gelir.','Biten canlar kendiliğinden dolar: her 3 dakikada 1 ❤️. Canın bitti mi? Oyun başına bir kez ikinci şans görevini dene ya da dolmasını bekle. Menüden her gün +1 ❤️ bedava al.','Üstündeki oyuncuyu geç, haftalık sıralamada yüksel!'],
+    how:['Bloklar bantlar boyunca akıp kutulara gider. Her kutu tek bir renk ister.','Boyayı banda sürükle. Oradan geçen her blok o boyayı alır.','Kırmızı+Sarı = Turuncu, Sarı+Mavi = Yeşil, Kırmızı+Mavi = Mor. Üçü birden = çamur!','Her seviyenin süresi var. Süre bitmeden çöz, daha zor bir sonraki seviye başlar.','Artan saniyeler ve en az hamleyle (par) çözmek bonus puan verir. 🔥 Üst üste par = combo.','En fazla 5 ❤️ canın var. Süre biterse bir can gider ve seviye baştan başlar. Her 5 seviyede ya da üst üste 3 par çözümde bir can geri gelir.','Biten canlar kendiliğinden dolar: her 3 dakikada 1 ❤️. Canın biterse oyun biter; tekrar oynamak için can dolmasını beklersin. Menüden her gün +1 ❤️ bedava al.','Üstündeki oyuncuyu geç, haftalık sıralamada yüksel!'],
     tips:{1:'Boyayı banda sürükle. Süre bitmeden kutuların rengini tuttur!',2:'Kırmızı + Sarı + Mavi = çamur. Fazla boyama!',3:'Bantlar kesişiyor! Her bloğu kutusuna kadar takip et.',5:'Geniş spreyler iki bandı birden boyar.',7:'🔒 Kilitli boyalar yerinden oynamaz. Ona göre planla.',8:'Her parçaya ihtiyacın olmayacak.',9:'Koyu kareler kapalı.',11:'Bazı bloklar renkli başlar.'},
     hintRemove:'Bu boya yanlış renk yapıyor. Dokunup kaldır.',hintStuck:'Çıkış yok. Koyduğun boyalara dokunup geri al.',perfect:'PAR',
     shareText:(sc,n)=>`Bu hafta Mix Flow'da ${sc} puan yaptım 🎨 (${n}. seviye). Beni geçebilir misin? https://ezgerdog.github.io/mixflow/`}
@@ -427,9 +432,11 @@ function livesUI(){
   $('livesBox').innerHTML=`<span class="hs">${heartsHtml(save.lives)}</span><span>${esc(save.lives>=MAX_LIVES?t_('livesFull'):T[lang].nextLife(fmtMs(ms)))}</span>`;
   const resumable=mode==='run'&&run.active&&!run.over;
   const out=save.lives<=0&&!resumable;
-  $('bPlay').disabled=out;$('bAgain').disabled=save.lives<=0;
+  $('bPlay').disabled=out;$('bAgain').disabled=false;
   $('bPlay').textContent=resumable?t_('resume'):out?T[lang].noLives(fmtMs(ms)):t_('play');
-  $('bAgain').textContent=save.lives<=0?T[lang].noLives(fmtMs(ms)):t_('again');
+  $('bAgain').textContent=save.lives<=0?t_('backToMenu'):t_('again');
+  $('ovLife').textContent=save.lives<=0?T[lang].lifeWait(fmtMs(ms)):'';
+  $('bMenu2').style.display=save.lives<=0?'none':'';
 }
 setInterval(()=>{if(document.querySelector('#oStart.show,#oOver.show'))livesUI();},1000);
 function giftUI(){
@@ -766,8 +773,8 @@ function loseLife(){
   setTimeout(()=>{if(run.active&&!run.over)loadBoard(run.level);},1300);
 }
 function outOfLives(){
+  gameOver();return;
   const hasChance=!run.chanceUsed;
-  if(!hasChance){gameOver();return;}
   $('contSub').textContent=T[lang].contSub(run.score,run.level);
   $('bChance').style.display=hasChance?'block':'none';$('bChance').textContent=T[lang].chance(chanceTime());
   $('bEnd').textContent=t_('endRun');
@@ -831,7 +838,7 @@ async function gameOver(){
   $('ovScore').textContent=score;
   $('ovSub').textContent=T[lang].lvReached(level);
   $('ovRank').textContent=score>0?t_('rankLoading'):'';
-  $('bShare').textContent=t_('share');
+  $('bShare').textContent=t_('share');livesUI();
   setTimeout(()=>{$('oOver').classList.add('show');if(rec&&score>0)confetti();},650);
   if(score>0){
     try{await submitScore(score,level);}catch(e){}
@@ -890,7 +897,7 @@ function applyLang(){
   $('bPlay').textContent=resumable?t_('resume'):t_('play');
   $('bNew').textContent=t_('newGame');$('bNew').style.display=resumable?'block':'none';
   $('bBoard').textContent=t_('board');$('bDuel').textContent=t_('duel');$('bBot').textContent=t_('playBot');$('bCancel').textContent=t_('cancel');$('bBoard2').textContent='🏆';
-  $('bAgain').textContent=t_('again');$('bShare').textContent=t_('share');
+  $('bShare').textContent=t_('share');
   $('weekInfo').textContent=t_('resets')(resetsIn())+' · '+t_('sameBoards')+((save.dw||save.dl)?' · '+T[lang].duels(save.dw,save.dl):'');
   $('howList').innerHTML=t_('how').map((s,i)=>`<li><b>${i+1}</b><span>${esc(s)}</span></li>`).join('');
   setLegend();livesUI();giftUI();updateHud();layout();
@@ -927,7 +934,7 @@ cv.addEventListener('pointerdown',e=>{
   if(selected!=null){const c2=pickCell(e.clientX,e.clientY,PIECES[selected].wide);if(c2&&!place(selected,c2.c,c2.l))sfx.bad();}
 });
 const showStart=()=>{applyLang();$('nick').value=save.name;$('oStart').classList.add('show');};
-const begin=()=>{regenLives();if(save.lives<=0){sfx.bad();livesUI();return;}ac();sfx.click();saveName();['oStart','oOver','oDuel'].forEach(id=>$(id).classList.remove('show'));duel.state='idle';startRun();};
+const begin=()=>{regenLives();if(save.lives<=0){sfx.click();$('oOver').classList.remove('show');showStart();return;}ac();sfx.click();saveName();['oStart','oOver','oDuel'].forEach(id=>$(id).classList.remove('show'));duel.state='idle';startRun();};
 function saveName(){const v=$('nick').value.replace(/[<>]/g,'').trim().slice(0,16);if(v.length>=2){save.name=v;persist();}$('nick').value=save.name;}
 $('nick').addEventListener('change',saveName);
 $('nick').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -944,7 +951,13 @@ $('bHelpClose').onclick=()=>{sfx.click();$('oHelp').classList.remove('show');};
 $('bHint').onclick=doHint;
 $('bLang').onclick=()=>{lang=lang==='en'?'tr':'en';persist();applyLang();sfx.click();};
 $('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent=soundOn?'🔊':'🔇';sfx.click();};
-$('bShare').onclick=async()=>{try{await navigator.clipboard.writeText(T[lang].shareText(run.score,run.level));$('bShare').textContent=t_('copied');}catch(e){$('bShare').textContent='✗';}};
+let toastT=null;
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200);}
+$('bShare').onclick=async()=>{
+  const text=T[lang].shareText(run.score,run.level);
+  if(navigator.share&&/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)){try{await navigator.share({title:t_('shareTitle'),text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(text);toast(t_('shareCopied'));}catch(e){toast(text);}
+};
 window.addEventListener('resize',layout);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='h')doHint();});
 
